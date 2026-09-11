@@ -2,10 +2,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission
-        android:name="android.permission.QUERY_ALL_PACKAGES"
-        tools:ignore="QueryAllPackagesPermission"
-        xmlns:tools="http://schemas.android.com/tools" />
+
+    <!--
+        Per elencare le app da inoltrare basta vedere quelle con un'icona nel
+        launcher: evitiamo QUERY_ALL_PACKAGES, che Google Play consente solo a
+        poche categorie di app. L'inoltro non ne ha comunque bisogno, perche'
+        NotificationListenerService riceve le notifiche di tutte le app.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="true"

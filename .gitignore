@@ -22,3 +22,6 @@ captures/
 keystore.properties
 *.jks
 *.keystore
+
+# Note di lavoro private (marketing, Play Store, richieste a Support)
+notes/

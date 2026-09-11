@@ -14,14 +14,14 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "com.francesco.notifyauto"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.francesco.notifyauto"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 8
-        versionName = "2.0"
+        targetSdk = 36
+        versionCode = 9
+        versionName = "2.1"
     }
 
     signingConfigs {

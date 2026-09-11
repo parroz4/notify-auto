@@ -1,6 +1,7 @@
 package com.francesco.notifyauto
 
 import android.app.Notification
+import android.content.pm.ApplicationInfo
 import android.app.NotificationManager
 import android.content.Intent
 import androidx.car.app.CarAppService
@@ -28,10 +29,19 @@ import androidx.lifecycle.LifecycleOwner
  */
 class CarScreenService : CarAppService() {
 
-    // App distribuita fuori dal Play Store: accettiamo qualsiasi host
-    // (richiede "sorgenti sconosciute" attivo in Android Auto).
+    /**
+     * In release accettiamo solo gli host ufficiali di Android Auto, come
+     * richiesto da Google Play. Nelle build di debug accettiamo qualsiasi
+     * host, altrimenti la Desktop Head Unit non riesce a collegarsi.
+     */
     override fun createHostValidator(): HostValidator =
-        HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
+        } else {
+            HostValidator.Builder(applicationContext)
+                .addAllowedHosts(androidx.car.app.R.array.hosts_allowlist_sample)
+                .build()
+        }
 
     override fun onCreateSession(): Session = object : Session() {
         override fun onCreateScreen(intent: Intent): Screen =
