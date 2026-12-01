@@ -1,0 +1,93 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    # I segreti non si possono leggere direttamente in una condizione `if`:
+    # li esponiamo come variabili d'ambiente del job e testiamo quelle.
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Non usiamo android-actions/setup-android: installa di default il
+      # pacchetto legacy "tools", che non esiste piu' nel repository di Google,
+      # e fallisce. L'SDK e' comunque preinstallato sui runner Ubuntu.
+      - name: Piattaforma e build-tools per compileSdk 36
+        run: |
+          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1)
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+
+      # Il progetto non ha il wrapper Gradle, quindi la versione la fissiamo
+      # qui: la 8.9 e' compatibile con l'Android Gradle Plugin 8.5.2.
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build di debug
+        run: gradle --no-daemon assembleDebug
+
+      - name: APK di debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: NotifyAuto-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      # Da qui in poi solo se la chiave di firma e' stata caricata nei segreti
+      # del repository. Senza, il workflow si fermerebbe qui con la sola build
+      # di debug, che e' firmata con la chiave pubblica di debug.
+      - name: Prepara la chiave di firma
+        if: env.KEYSTORE_BASE64 != ''
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          cat > keystore.properties <<PROPS
+          storeFile=$RUNNER_TEMP/release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          PROPS
+
+      - name: Build di release firmata
+        if: env.KEYSTORE_BASE64 != ''
+        run: gradle --no-daemon assembleRelease bundleRelease
+
+      - name: Verifica che l'APK sia firmato con la chiave di release
+        if: env.KEYSTORE_BASE64 != ''
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs --verbose \
+            app/build/outputs/apk/release/app-release.apk
+
+      - name: APK e AAB di release
+        if: env.KEYSTORE_BASE64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: NotifyAuto-release
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+      - name: Cancella le tracce della chiave
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/release.jks"
