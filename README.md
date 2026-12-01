@@ -76,7 +76,7 @@ Nothing is installed in the car: the phone does all the work.
 
 ## Build
 
-Requires JDK 17 and the Android SDK (API 34):
+Requires JDK 17 and the Android SDK (API 36):
 
 ```bash
 gradle assembleDebug
