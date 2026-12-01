@@ -44,7 +44,7 @@ Nothing is installed in the car: the phone does all the work.
 
 ## Install
 
-📥 **[Download the latest APK](https://github.com/parroz4/notify-auto/releases/latest)**
+📥 **[Download the latest APK](https://github.com/parroz4/notify-auto/releases/latest)** — what changed in each version is in the [changelog](CHANGELOG.md).
 
 ### Automatic updates with Obtainium (recommended)
 
@@ -128,7 +128,7 @@ Android Auto mostra solo le notifiche in stile "messaggistica": quelle delle app
 
 ### Installazione
 
-📥 **[Scarica l'ultimo APK](https://github.com/parroz4/notify-auto/releases/latest)**, oppure aggiungi `https://github.com/parroz4/notify-auto` a [Obtainium](https://github.com/ImranR98/Obtainium) per gli aggiornamenti automatici.
+📥 **[Scarica l'ultimo APK](https://github.com/parroz4/notify-auto/releases/latest)**, oppure aggiungi `https://github.com/parroz4/notify-auto` a [Obtainium](https://github.com/ImranR98/Obtainium) per gli aggiornamenti automatici. Le novità di ogni versione sono nel [changelog](CHANGELOG.md).
 
 1. Installa l'APK
 2. Se Android blocca il permesso: **Impostazioni → App → NotifyAuto → ⋮ → Consenti impostazioni con limitazioni**
